@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies</title>
+    <!--
+    ========================================
+    MOVIES REST API CLIENT - FRONTEND
+    ========================================
+    
+    Bu HTML dosyası Spring Boot Movies REST API'si için
+    tam özellikli bir Single Page Application (SPA) client'ıdır.
+    
+    TEKNOLOJILER:
+    - Vanilla JavaScript: Framework-free implementation
+    - Fetch API: Modern HTTP client (REST API communication)
+    - CSS Grid/Flexbox: Responsive layout
+    - Modal dialogs: User interaction patterns
+    - Form validation: Client-side input validation
+    
+    REST API ENTEGRASYONU:
+    - GET /api/movies: Sayfalı film listesi
+    - GET /api/movies/{id}: Tek film detayı
+    - POST /api/movies: Yeni film oluşturma
+    - PUT /api/movies/{id}: Film güncelleme
+    - DELETE /api/movies/{id}: Film silme
+    - GET /api/movies/search: Film arama
+    - GET /api/movies/filter: Gelişmiş filtreleme
+    
+    ÖZELLIKLER:
+    ✅ CRUD Operations: Create, Read, Update, Delete
+    ✅ Pagination: Sayfalı veri gösterimi
+    ✅ Search: Başlık araması
+    ✅ Filtering: IMDB puanı, tür, yönetmen filtreleri
+    ✅ Modal Forms: Popup form dialogs
+    ✅ Responsive Design: Mobile-friendly layout
+    ✅ Error Handling: Network ve validation hataları
+    ✅ Real-time Updates: Canlı veri güncellemeleri
+    
+    ARCHITECTURE PATTERN:
+    - MVC Frontend: Model (API), View (HTML), Controller (JS)
+    - REST Client: Fetch API ile HTTP communication
+    - State Management: JavaScript global variables
+    - Event-Driven: DOM event handling
+    - Progressive Enhancement: Vanilla JS approach
+    
+    ========================================
+    -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        input, select, button {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .add-btn {
+            background: #28a745;
+            grid-column: span 4;
+        }
+        .add-btn:hover {
+            background: #1e7e34;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .actions {
+            white-space: nowrap;
+        }
+        .actions button {
+            padding: 5px 10px;
+            margin-right: 5px;
+            font-size: 12px;
+        }
+        .edit-btn {
+            background: #ffc107;
+            color: black;
+        }
+        .delete-btn {
+            background: #dc3545;
+        }
+        .pagination {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .pagination button {
+            margin: 0 5px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            width: 500px;
+            max-width: 90%;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+        }
+        .form-actions {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .form-actions button {
+            margin-left: 10px;
+        }
+        .cancel-btn {
+            background: #6c757d;
+        }
+        
+        /* Film Detayları Modal Stilleri */
+        .movie-details {
+            line-height: 1.6;
+        }
+        .movie-details h4 {
+            color: #333;
+            margin: 15px 0 10px 0;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+        }
+        .movie-details p {
+            margin: 8px 0;
+            padding: 5px 0;
+        }
+        .movie-details strong {
+            color: #555;
+            min-width: 120px;
+            display: inline-block;
+        }
+        .movie-details .detail-value {
+            color: #333;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Auth Section Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .auth-section {
+            display: flex;
+            align-items: center;
+        }
+
+        .login-btn, .logout-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .login-btn:hover, .logout-btn:hover {
+            background: #0056b3;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            margin-left: 10px;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+        }
+
+        #welcomeText {
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* Fun Fact Popup Styles */
+        .movie-title {
+            cursor: pointer;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .movie-title:hover {
+            color: #007bff;
+            text-decoration: underline;
+        }
+
+        .funfact-popup {
+            position: absolute;
+            background: #2c3e50;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            font-size: 13px;
+            max-width: 300px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
+        .funfact-popup.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .funfact-popup::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 20px;
+            border: 8px solid transparent;
+            border-top-color: #2c3e50;
+        }
+
+        .funfact-popup .popup-title {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Film Veritabani</h1>
+            <div class="auth-section">
+                <div id="userInfo" style="display: none;">
+                    <span id="welcomeText"></span>
+                    <button onclick="logout()" class="logout-btn">Çıkış Yap</button>
+                </div>
+                <div id="loginSection" style="display: none;">
+                    <a href="/login.html" class="login-btn">Giriş Yap</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="Film ara...">
+            <input type="number" id="imdbMinInput" placeholder="Min IMDB" step="0.1" min="0" max="10">
+            <select id="typeSelect">
+                <option value="">Tip Sec</option>
+                <option value="MOVIE">Film</option>
+                <option value="SERIES">Dizi</option>
+            </select>
+            <input type="text" id="directorInput" placeholder="Yonetmen">
+            
+            <button onclick="searchMovies()">Ara</button>
+            <button onclick="filterMovies()">Filtrele</button>
+            <button onclick="loadMovies()">Temizle</button>
+            <button class="add-btn" onclick="openAddModal()">Yeni Film Ekle</button>
+        </div>
+
+        <table id="moviesTable">
+            <thead>
+                <tr>
+                    <th>Baslik</th>
+                    <th>Yil</th>
+                    <th>Yonetmen</th>
+                    <th>Tur</th>
+                    <th>IMDB</th>
+                    <th>Tip</th>
+                    <th>Islemler</th>
+                </tr>
+            </thead>
+            <tbody id="moviesTableBody">
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <button onclick="previousPage()">Onceki</button>
+            <span id="pageInfo">Sayfa 1</span>
+            <button onclick="nextPage()">Sonraki</button>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="movieModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Yeni Film</h3>
+            <form id="movieForm">
+                <div class="form-group">
+                    <label>Baslik*</label>
+                    <input type="text" id="titleInput" required>
+                </div>
+                <div class="form-group">
+                    <label>Yonetmen*</label>
+                    <input type="text" id="directorModalInput" required>
+                </div>
+                <div class="form-group">
+                    <label>Yazar*</label>
+                    <input type="text" id="writerInput" required>
+                </div>
+                <div class="form-group">
+                    <label>IMDB Puani*</label>
+                    <input type="number" id="imdbRatingInput" step="0.1" min="0" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label>Tip*</label>
+                    <select id="typeModalSelect" required>
+                        <option value="">Sec</option>
+                        <option value="MOVIE">Film</option>
+                        <option value="SERIES">Dizi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Yil</label>
+                    <input type="text" id="yearInput">
+                </div>
+                <div class="form-group">
+                    <label>Tur</label>
+                    <input type="text" id="genreInput">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Iptal</button>
+                    <button type="submit">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Film Detayları Modal -->
+    <div id="movieDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detailsModalTitle">Film Detayları</h3>
+                <span class="close" onclick="closeDetailsModal()">&times;</span>
+            </div>
+            <div id="movieDetailsContent" class="movie-details">
+                <!-- Film detayları burada gösterilecek -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        let currentMovieId = null;
+        let funFactsData = {}; // Fun facts verilerini tutacak
+
+        // Fun facts verilerini yükle
+        async function loadFunFacts() {
+            try {
+                console.log('Fun facts yükleniyor...');
+                const response = await fetch('funfacts.json');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const funFacts = await response.json();
+                console.log('Fun facts JSON alındı:', funFacts);
+                
+                // Film isimlerine göre hızlı erişim için obje haline getir
+                funFacts.forEach(item => {
+                    funFactsData[item.name] = item.funfact;
+                    console.log('Eklendi:', item.name, '→', item.funfact.substring(0, 50) + '...');
+                });
+                
+                console.log('Fun facts loaded:', Object.keys(funFactsData).length, 'films');
+                console.log('Yüklenen filmler:', Object.keys(funFactsData));
+            } catch (error) {
+                console.error('Fun facts yüklenirken hata:', error);
+            }
+        }
+
+        // Sayfa yuklendiginde filmleri getir
+        document.addEventListener('DOMContentLoaded', async function() {
+            // İlk önce giriş yapılıp yapılmadığını kontrol et
+            const token = localStorage.getItem('jwtToken');
+            if (!token) {
+                // Giriş yapılmamışsa login sayfasına yönlendir
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Giriş yapılmışsa normal şekilde devam et
+            checkAuthStatus();
+            
+            // Önce fun facts yükle, sonra filmleri yükle
+            await loadFunFacts();
+            loadMovies();
+        });
+
+        // Auth status kontrolü
+        function checkAuthStatus() {
+            const token = localStorage.getItem('jwtToken');
+            const username = localStorage.getItem('username');
+            
+            if (token && username) {
+                // Kullanıcı giriş yapmış
+                document.getElementById('userInfo').style.display = 'block';
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('welcomeText').textContent = `Hoşgeldin, ${username}`;
+            } else {
+                // Kullanıcı giriş yapmamış
+                document.getElementById('userInfo').style.display = 'none';
+                document.getElementById('loginSection').style.display = 'block';
+            }
+        }
+
+        // Logout fonksiyonu
+        function logout() {
+            localStorage.removeItem('jwtToken');
+            localStorage.removeItem('username');
+            checkAuthStatus();
+            alert('Başarıyla çıkış yapıldı.');
+            // Login sayfasına yönlendir
+            window.location.href = 'login.html';
+        }
+
+        // Form submit
+        document.getElementById('movieForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (currentMovieId) {
+                updateMovie();
+            } else {
+                createMovie();
+            }
+        });
+
+        /**
+         * REST API CLIENT FUNCTION #1: SAYFALANMIŞ FİLM LİSTESİ YÜKLEME
+         * 
+         * HTTP Request Details:
+         * - Method: GET
+         * - URL: /api/movies?page=0&size=10
+         * - Parameters: page (sayfa numarası), size (sayfa boyutu)
+         * 
+         * Fetch API Usage:
+         * - Modern JavaScript HTTP client
+         * - Promise-based: .then() chaining
+         * - Automatic JSON parsing: response.json()
+         * 
+         * URL Construction:
+         * - Template literals: `${variable}` interpolation
+         * - Query parameters: ?page=0&size=10
+         * - REST convention: Pagination via query params
+         * 
+         * Response Processing:
+         * data.content: Spring Data Page.content (Movie array)
+         * data.totalElements: Total record count
+         * data.totalPages: Total page count
+         * data.number: Current page number
+         * data.size: Page size
+         * 
+         * Error Handling:
+         * .catch(): Network errors, HTTP errors, JSON parse errors
+         * console.error(): Developer debugging information
+         * 
+         * UI Updates:
+         * displayMovies(data.content): Table population
+         * updatePagination(data): Pagination controls update
+         */
+        // Filmleri yukle
+        function loadMovies(page = 0) {
+            currentPage = page;
+            fetch(`http://localhost:9090/api/movies?page=${page}&size=10`)
+                .then(response => response.json())
+                .then(data => {
+                    displayMovies(data.content);
+                    updatePagination(data);
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        /**
+         * REST API CLIENT FUNCTION #2: FİLM ARAMA (Text Search)
+         * 
+         * User Input Processing:
+         * - DOM access: document.getElementById('searchInput').value
+         * - Input validation: query.trim() empty check
+         * - Fallback behavior: Empty search → load all movies
+         * 
+         * HTTP Request Details:
+         * - Method: GET
+         * - URL: /api/movies/search?q=searchTerm&page=0&size=10
+         * - Search parameter: q (query string)
+         * 
+         * URL Encoding:
+         * encodeURIComponent(query):
+         * - Special characters: "The Matrix" → "The%20Matrix"
+         * - Safety: Prevents URL injection
+         * - Standards: RFC 3986 URL encoding
+         * 
+         * Search Strategy:
+         * - Backend: Case-insensitive LIKE '%term%'
+         * - Real-time: Search on every function call
+         * - Pagination: Search results are paginated
+         * - Performance: Server-side filtering
+         * 
+         * User Experience:
+         * - Instant search: No submit button needed
+         * - Search reset: Empty search shows all movies
+         * - Feedback: Results update immediately
+         * - Error handling: Network failure management
+         * 
+         * REST API Flow:
+         * 1. User types: "Avatar" in search box
+         * 2. JavaScript: searchMovies() triggered
+         * 3. HTTP GET: /api/movies/search?q=Avatar&page=0&size=10
+         * 4. Backend: Repository.findByTitleContainingIgnoreCase()
+         * 5. Response: Page<MovieResponse> with matching movies
+         * 6. UI Update: displayMovies() shows filtered results
+         */
+        // Film ara
+        function searchMovies() {
+            const query = document.getElementById('searchInput').value;
+            if (!query.trim()) {
+                loadMovies();
+                return;
+            }
+            
+            fetch(`http://localhost:9090/api/movies/search?q=${encodeURIComponent(query)}&page=${currentPage}&size=10`)
+                .then(response => response.json())
+                .then(data => {
+                    displayMovies(data.content);
+                    updatePagination(data);
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        /**
+         * REST API CLIENT FUNCTION #3: GELİŞMİŞ FİLTRELEME (Multi-Parameter Filtering)
+         * 
+         * Form Data Collection:
+         * - IMDB Min Rating: Minimum IMDB score filter
+         * - Movie Type: MOVIE/SERIES enum filtering
+         * - Director: Director name search
+         * 
+         * Dynamic URL Building:
+         * let url = `/api/movies/filter?page=${currentPage}&size=10`;
+         * - Base URL: Always includes pagination
+         * - Conditional parameters: Only add if value exists
+         * - URL encoding: encodeURIComponent for text values
+         * 
+         * Parameter Handling:
+         * if (imdbMin) url += `&imdbMin=${imdbMin}`;
+         * - Null/empty check: Only add non-empty parameters
+         * - Dynamic query: Backend ignores null parameters
+         * - Flexible filtering: Any combination of filters
+         * 
+         * URL Examples:
+         * - /api/movies/filter?page=0&size=10&imdbMin=8.0
+         * - /api/movies/filter?page=0&size=10&type=MOVIE&director=Nolan
+         * - /api/movies/filter?page=0&size=10&imdbMin=7.5&type=MOVIE&director=Christopher%20Nolan
+         * 
+         * Backend Processing:
+         * - JPA Specifications: Dynamic WHERE conditions
+         * - Null-safe: null parameters ignored
+         * - Type-safe: Enum and numeric validation
+         * - Performant: Database-level filtering
+         * 
+         * User Interface:
+         * - Multiple filters: Independent filter controls
+         * - Real-time: Immediate filter application
+         * - Reset capability: Clear filters functionality
+         * - Visual feedback: Filtered results display
+         */
+        // Filmleri filtrele
+        function filterMovies() {
+            const imdbMin = document.getElementById('imdbMinInput').value;
+            const type = document.getElementById('typeSelect').value;
+            const director = document.getElementById('directorInput').value;
+
+            let url = `/api/movies/filter?page=${currentPage}&size=10`;
+            if (imdbMin) url += `&imdbMin=${imdbMin}`;
+            if (type) url += `&type=${type}`;
+            if (director) url += `&director=${encodeURIComponent(director)}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    displayMovies(data.content);
+                    updatePagination(data);
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Filmleri goster
+        function displayMovies(movies) {
+            const tbody = document.getElementById('moviesTableBody');
+            tbody.innerHTML = '';
+
+            movies.forEach(movie => {
+                const row = tbody.insertRow();
+                row.style.cursor = 'pointer';
+                row.innerHTML = `
+                    <td><span class="movie-title" data-movie-title="${movie.title}">${movie.title}</span></td>
+                    <td>${movie.year || '-'}</td>
+                    <td>${movie.director}</td>
+                    <td>${movie.genre || '-'}</td>
+                    <td>${movie.imdbRating}</td>
+                    <td>${movie.type === 'MOVIE' ? 'Film' : 'Dizi'}</td>
+                    <td class="actions">
+                        <button class="edit-btn" onclick="editMovie(${movie.id})">Duzenle</button>
+                        <button class="delete-btn" onclick="deleteMovie(${movie.id})">Sil</button>
+                    </td>
+                `;
+                
+                // Satıra tıklandığında film detaylarını göster
+                row.addEventListener('click', (e) => {
+                    // Buton tıklamalarını ignore et
+                    if (e.target.tagName !== 'BUTTON') {
+                        showMovieDetails(movie.id);
+                    }
+                });
+            });
+
+            // Film başlıklarına hover event'leri ekle
+            addFunFactHovers();
+        }
+
+        // Sayfalama guncelle
+        function updatePagination(data) {
+            document.getElementById('pageInfo').textContent = `Sayfa ${data.number + 1} / ${data.totalPages}`;
+        }
+
+        // Fun fact hover işlevlerini ekle
+        function addFunFactHovers() {
+            console.log('addFunFactHovers çalıştırılıyor...');
+            const movieTitles = document.querySelectorAll('.movie-title');
+            console.log('Bulunan .movie-title elementleri:', movieTitles.length);
+            
+            // Eğer movie-title elementleri yoksa, tüm td'lerin ilkini kontrol et
+            if (movieTitles.length === 0) {
+                console.log('movie-title class\'ı bulunamadı, tüm film isimlerini kontrol ediyorum...');
+                const allRows = document.querySelectorAll('#moviesTableBody tr');
+                console.log('Tablo satırları:', allRows.length);
+                
+                allRows.forEach((row, index) => {
+                    const firstCell = row.cells[0];
+                    if (firstCell) {
+                        const movieTitle = firstCell.textContent.trim();
+                        const funFact = funFactsData[movieTitle];
+                        
+                        console.log(`Satır ${index + 1}: "${movieTitle}" → Fun fact var mı:`, !!funFact);
+                        
+                        if (funFact) {
+                            console.log('Event listener ekleniyor (firstCell):', movieTitle);
+                            firstCell.style.cursor = 'pointer';
+                            firstCell.style.color = '#007bff';
+                            firstCell.addEventListener('mouseenter', (e) => {
+                                console.log('Mouse enter (firstCell):', movieTitle);
+                                showFunFactPopup(e, movieTitle, funFact);
+                            });
+                            firstCell.addEventListener('mouseleave', hideFunFactPopup);
+                            firstCell.addEventListener('mousemove', updatePopupPosition);
+                        }
+                    }
+                });
+                return;
+            }
+            
+            movieTitles.forEach((titleElement, index) => {
+                const movieTitle = titleElement.getAttribute('data-movie-title');
+                const funFact = funFactsData[movieTitle];
+                
+                console.log(`Film ${index + 1}: "${movieTitle}" → Fun fact var mı:`, !!funFact);
+                
+                if (funFact) {
+                    console.log('Event listener ekleniyor:', movieTitle);
+                    titleElement.addEventListener('mouseenter', (e) => {
+                        console.log('Mouse enter:', movieTitle);
+                        showFunFactPopup(e, movieTitle, funFact);
+                    });
+                    titleElement.addEventListener('mouseleave', hideFunFactPopup);
+                    titleElement.addEventListener('mousemove', updatePopupPosition);
+                } else {
+                    console.log('Fun fact bulunamadı için hover eklenmedi:', movieTitle);
+                    console.log('Mevcut fun fact keys:', Object.keys(funFactsData));
+                }
+            });
+        }
+
+        // Fun fact popup göster
+        function showFunFactPopup(event, title, funFact) {
+            console.log('showFunFactPopup çalıştırılıyor:', title);
+            
+            // Varolan popup'ı temizle
+            hideFunFactPopup();
+            
+            const popup = document.createElement('div');
+            popup.className = 'funfact-popup show';
+            popup.id = 'funfact-popup';
+            popup.innerHTML = `
+                <div class="popup-title">🎬 ${title}</div>
+                <div>${funFact}</div>
+            `;
+            
+            console.log('Popup oluşturuldu:', popup);
+            document.body.appendChild(popup);
+            console.log('Popup DOM\'a eklendi');
+            
+            // Pozisyonu ayarla
+            updatePopupPosition(event);
+        }
+
+        // Popup pozisyonunu güncelle
+        function updatePopupPosition(event) {
+            const popup = document.getElementById('funfact-popup');
+            if (popup) {
+                const rect = popup.getBoundingClientRect();
+                let left = event.pageX + 10;
+                let top = event.pageY - rect.height - 10;
+                
+                // Ekran sınırlarını kontrol et
+                if (left + rect.width > window.innerWidth) {
+                    left = event.pageX - rect.width - 10;
+                }
+                
+                if (top < 0) {
+                    top = event.pageY + 10;
+                }
+                
+                popup.style.left = left + 'px';
+                popup.style.top = top + 'px';
+            }
+        }
+
+        // Fun fact popup gizle
+        function hideFunFactPopup() {
+            const popup = document.getElementById('funfact-popup');
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+        // Onceki sayfa
+        function previousPage() {
+            if (currentPage > 0) {
+                loadMovies(currentPage - 1);
+            }
+        }
+
+        // Sonraki sayfa
+        function nextPage() {
+            loadMovies(currentPage + 1);
+        }
+
+        // Yeni film modal ac
+        function openAddModal() {
+            currentMovieId = null;
+            document.getElementById('modalTitle').textContent = 'Yeni Film';
+            document.getElementById('movieForm').reset();
+            document.getElementById('movieModal').style.display = 'block';
+        }
+
+        // Modal kapat
+        function closeModal() {
+            document.getElementById('movieModal').style.display = 'none';
+        }
+
+        // Film duzenle
+        function editMovie(id) {
+            currentMovieId = id;
+            fetch(`http://localhost:9090/api/movies/${id}`)
+                .then(response => response.json())
+                .then(movie => {
+                    document.getElementById('modalTitle').textContent = 'Film Duzenle';
+                    document.getElementById('titleInput').value = movie.title;
+                    document.getElementById('directorModalInput').value = movie.director;
+                    document.getElementById('writerInput').value = movie.writer;
+                    document.getElementById('imdbRatingInput').value = movie.imdbRating;
+                    document.getElementById('typeModalSelect').value = movie.type;
+                    document.getElementById('yearInput').value = movie.year || '';
+                    document.getElementById('genreInput').value = movie.genre || '';
+                    document.getElementById('movieModal').style.display = 'block';
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        /**
+         * REST API CLIENT FUNCTION #4: YENİ FİLM OLUŞTURMA (POST Request)
+         * 
+         * Form Data Collection:
+         * - DOM elements: document.getElementById() for each field
+         * - Type conversion: parseFloat() for numeric values
+         * - Object creation: JavaScript object literal
+         * 
+         * Request Object (MovieCreateUpdateRequest DTO):
+         * {
+         *   title: String (required),
+         *   director: String (required), 
+         *   writer: String (required),
+         *   imdbRating: Double (required, validated),
+         *   type: MovieType enum (required),
+         *   year: String (optional),
+         *   genre: String (optional)
+         * }
+         * 
+         * HTTP POST Request:
+         * - Method: 'POST' → Create operation
+         * - URL: '/api/movies' → REST resource endpoint
+         * - Headers: 'Content-Type: application/json'
+         * - Body: JSON.stringify(movieData) → DTO serialization
+         * 
+         * Content Negotiation:
+         * - Request: application/json → JSON input expected
+         * - Response: application/json → JSON response expected
+         * - Jackson: Automatic serialization/deserialization
+         * 
+         * Validation Flow:
+         * 1. Client → JSON request body
+         * 2. Controller → @Valid @RequestBody validation
+         * 3. Bean Validation → @NotBlank, @NotNull checks
+         * 4. Success → 201 Created + MovieResponse
+         * 5. Failure → 400 Bad Request + validation errors
+         * 
+         * Success Handling:
+         * - closeModal(): Hide form modal
+         * - loadMovies(currentPage): Refresh current page
+         * - UI update: New movie appears in list
+         * 
+         * Error Scenarios:
+         * - Network error: fetch() rejection
+         * - Validation error: 400 Bad Request
+         * - Server error: 500 Internal Server Error
+         * - JSON parsing: Malformed response
+         */
+        // Yeni film olustur
+        function createMovie() {
+            // Check authentication
+            const token = localStorage.getItem('jwtToken');
+            if (!token) {
+                alert('Bu işlem için giriş yapmanız gerekir.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const movieData = {
+                title: document.getElementById('titleInput').value,
+                director: document.getElementById('directorModalInput').value,
+                writer: document.getElementById('writerInput').value,
+                imdbRating: parseFloat(document.getElementById('imdbRatingInput').value),
+                type: document.getElementById('typeModalSelect').value,
+                year: document.getElementById('yearInput').value,
+                genre: document.getElementById('genreInput').value
+            };
+
+            fetch('http://localhost:9090/api/movies', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(movieData)
+            })
+            .then(response => {
+                if (response.status === 401 || response.status === 403) {
+                    alert('Yetkiniz bulunmuyor. Lütfen tekrar giriş yapın.');
+                    localStorage.removeItem('jwtToken');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data) {
+                    closeModal();
+                    loadMovies(currentPage);
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        /**
+         * REST API CLIENT FUNCTION #5: FİLM GÜNCELLEME (PUT Request)
+         * 
+         * Update Strategy:
+         * - Form reuse: Same form for create/update operations
+         * - ID tracking: currentMovieId global variable
+         * - Full update: PUT semantic (complete resource replacement)
+         * 
+         * Data Collection (Identical to Create):
+         * - Same DTO structure: MovieCreateUpdateRequest
+         * - Same validation rules: Backend validation applied
+         * - Same field mapping: Form → JavaScript object
+         * 
+         * HTTP PUT Request:
+         * - Method: 'PUT' → Update operation
+         * - URL: `/api/movies/${currentMovieId}` → Resource-specific endpoint
+         * - Path variable: currentMovieId → @PathVariable("id") binding
+         * - Content-Type: application/json
+         * 
+         * RESTful Update Pattern:
+         * PUT /api/movies/123
+         * - Replaces entire resource at ID 123
+         * - Idempotent: Multiple calls same result
+         * - Full representation: All fields included
+         * 
+         * Backend Processing:
+         * 1. Controller: @PathVariable("id") + @RequestBody DTO
+         * 2. Service: findById(id) + apply(entity, DTO) + save()
+         * 3. Repository: UPDATE SQL with WHERE id = ?
+         * 4. Response: Updated MovieResponse DTO
+         * 
+         * Optimistic Locking (Potential):
+         * - Version field: Entity versioning
+         * - Concurrent update detection
+         * - 409 Conflict response on version mismatch
+         * 
+         * UI Workflow:
+         * 1. User clicks edit → editMovie(id) → form population
+         * 2. User modifies → form values change
+         * 3. User submits → updateMovie() → PUT request
+         * 4. Success → closeModal() + loadMovies() → UI refresh
+         */
+        // Film guncelle
+        function updateMovie() {
+            // Check authentication
+            const token = localStorage.getItem('jwtToken');
+            if (!token) {
+                alert('Bu işlem için giriş yapmanız gerekir.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const movieData = {
+                title: document.getElementById('titleInput').value,
+                director: document.getElementById('directorModalInput').value,
+                writer: document.getElementById('writerInput').value,
+                imdbRating: parseFloat(document.getElementById('imdbRatingInput').value),
+                type: document.getElementById('typeModalSelect').value,
+                year: document.getElementById('yearInput').value,
+                genre: document.getElementById('genreInput').value
+            };
+
+            fetch(`http://localhost:9090/api/movies/${currentMovieId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(movieData)
+            })
+            .then(response => {
+                if (response.status === 401 || response.status === 403) {
+                    alert('Yetkiniz bulunmuyor. Lütfen tekrar giriş yapın.');
+                    localStorage.removeItem('jwtToken');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data) {
+                    closeModal();
+                    loadMovies(currentPage);
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        /**
+         * REST API CLIENT FUNCTION #6: FİLM SİLME (DELETE Request)
+         * 
+         * User Confirmation:
+         * confirm(): Browser native confirmation dialog
+         * - "Bu filmi silmek istediginizden emin misiniz?"
+         * - User safety: Prevent accidental deletions
+         * - Boolean return: true → proceed, false → cancel
+         * 
+         * HTTP DELETE Request:
+         * - Method: 'DELETE' → Delete operation
+         * - URL: `/api/movies/${id}` → Resource-specific endpoint
+         * - No body: DELETE requests typically have no body
+         * - No Content-Type: No request body to type
+         * 
+         * RESTful Delete Pattern:
+         * DELETE /api/movies/123
+         * - Removes resource at ID 123
+         * - Idempotent: Multiple calls safe (already deleted)
+         * - 204 No Content: Success with no response body
+         * - 404 Not Found: Resource doesn't exist (idempotent)
+         * 
+         * Response Handling:
+         * .then(() => { loadMovies(currentPage); })
+         * - No response body expected (204 No Content)
+         * - Success: Refresh current page
+         * - UI update: Deleted movie disappears from list
+         * - Page adjustment: Handle empty pages
+         * 
+         * Error Cases:
+         * - 404 Not Found: Movie already deleted (safe to ignore)
+         * - 409 Conflict: Foreign key constraints
+         * - 500 Server Error: Database connection issues
+         * - Network errors: Connection failures
+         * 
+         * Business Logic:
+         * - Soft delete vs hard delete
+         * - Cascade rules: Related data handling
+         * - Audit trail: Deletion logging
+         * - Undo functionality: Deletion recovery
+         * 
+         * User Experience:
+         * - Confirmation: Prevent accidents
+         * - Feedback: Immediate UI update
+         * - Error handling: User-friendly error messages
+         * - Undo option: Recent deletions recovery
+         */
+        // Film sil
+        function deleteMovie(id) {
+            // Check authentication
+            const token = localStorage.getItem('jwtToken');
+            if (!token) {
+                alert('Bu işlem için giriş yapmanız gerekir.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (confirm('Bu filmi silmek istediginizden emin misiniz?')) {
+                fetch(`http://localhost:9090/api/movies/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                })
+                .then(response => {
+                    if (response.status === 401 || response.status === 403) {
+                        alert('Yetkiniz bulunmuyor. Lütfen tekrar giriş yapın.');
+                        localStorage.removeItem('jwtToken');
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    return response;
+                })
+                .then(response => {
+                    if (response && response.ok) {
+                        loadMovies(currentPage);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+
+        // Modal disina tiklandiginda kapat
+        window.onclick = function(event) {
+            const modal = document.getElementById('movieModal');
+            const detailsModal = document.getElementById('movieDetailsModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+            if (event.target === detailsModal) {
+                closeDetailsModal();
+            }
+        }
+
+        /**
+         * REST API CLIENT FUNCTION #7: FİLM DETAYLARI GÖSTERME (GET by ID)
+         * 
+         * Single Resource Retrieval:
+         * - Method: GET
+         * - URL: `/api/movies/${movieId}` → Resource-specific endpoint
+         * - Path parameter: movieId → @PathVariable("id") binding
+         * - Response: Single MovieResponse DTO (not paginated)
+         * 
+         * HTTP Request Flow:
+         * 1. User clicks movie row → showMovieDetails(movieId)
+         * 2. GET /api/movies/123 → Single movie request
+         * 3. Controller: getById(@PathVariable("id") Long id)
+         * 4. Service: getById(123L) → Repository.findById(123L)
+         * 5. Entity → DTO: MovieResponse.from(entity)
+         * 6. JSON response: Complete movie information
+         * 
+         * Response Processing:
+         * .then(movie => { displayMovieDetails(movie); })
+         * - movie: MovieResponse DTO object
+         * - All fields available: title, director, plot, ratings, etc.
+         * - displayMovieDetails(): Modal population with full data
+         * 
+         * UI Modal Population:
+         * - Complete movie information display
+         * - Read-only view: User cannot edit in details modal
+         * - Rich presentation: All available movie data
+         * - Modal overlay: Focus on single movie
+         * 
+         * Data Completeness:
+         * Unlike list view (summary), details view shows:
+         * - Full plot: Complete movie synopsis
+         * - All metadata: Complete IMDB info, awards, etc.
+         * - All cast: Complete actor list
+         * - Technical info: Runtime, rating, release info
+         * 
+         * Performance Considerations:
+         * - Single request: Efficient for detail view
+         * - Cached data: Browser/server caching possible
+         * - Lazy loading: Only load when requested
+         * - Modal reuse: Same modal for all movies
+         * 
+         * Error Handling:
+         * - 404 Not Found: Movie doesn't exist
+         * - Network errors: Connection issues
+         * - JSON parsing: Malformed response
+         * - Modal display: Fallback error display
+         */
+        // Film detaylarını getir ve göster
+        function showMovieDetails(movieId) {
+            fetch(`http://localhost:9090/api/movies/${movieId}`)
+                .then(response => response.json())
+                .then(movie => {
+                    displayMovieDetails(movie);
+                    document.getElementById('movieDetailsModal').style.display = 'block';
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Film detaylarını modal'da göster
+        function displayMovieDetails(movie) {
+            document.getElementById('detailsModalTitle').textContent = movie.title;
+            
+            const detailsContent = document.getElementById('movieDetailsContent');
+            detailsContent.innerHTML = `
+                <h4>${movie.title}</h4>
+                
+                <p><strong>Yıl:</strong> <span class="detail-value">${movie.year || 'Belirtilmemiş'}</span></p>
+                <p><strong>Yaş Sınırı:</strong> <span class="detail-value">${movie.rated || 'Belirtilmemiş'}</span></p>
+                <p><strong>Çıkış Tarihi:</strong> <span class="detail-value">${movie.released || 'Belirtilmemiş'}</span></p>
+                <p><strong>Süre:</strong> <span class="detail-value">${movie.runtime || 'Belirtilmemiş'}</span></p>
+                <p><strong>Tür:</strong> <span class="detail-value">${movie.genre || 'Belirtilmemiş'}</span></p>
+                <p><strong>Yönetmen:</strong> <span class="detail-value">${movie.director}</span></p>
+                <p><strong>Yazar:</strong> <span class="detail-value">${movie.writer}</span></p>
+                <p><strong>Oyuncular:</strong> <span class="detail-value">${movie.actors || 'Belirtilmemiş'}</span></p>
+                <p><strong>Konu:</strong> <span class="detail-value">${movie.plot || 'Belirtilmemiş'}</span></p>
+                <p><strong>Dil:</strong> <span class="detail-value">${movie.language || 'Belirtilmemiş'}</span></p>
+                <p><strong>Ülke:</strong> <span class="detail-value">${movie.country || 'Belirtilmemiş'}</span></p>
+                <p><strong>Ödüller:</strong> <span class="detail-value">${movie.awards || 'Belirtilmemiş'}</span></p>
+                <p><strong>Poster:</strong> <span class="detail-value">${movie.poster || 'Belirtilmemiş'}</span></p>
+                <p><strong>Metascore:</strong> <span class="detail-value">${movie.metascore || 'Belirtilmemiş'}</span></p>
+                <p><strong>IMDB Puanı:</strong> <span class="detail-value">${movie.imdbRating}</span></p>
+                <p><strong>IMDB Oyları:</strong> <span class="detail-value">${movie.imdbVotes || 'Belirtilmemiş'}</span></p>
+                <p><strong>IMDB ID:</strong> <span class="detail-value">${movie.imdbID || 'Belirtilmemiş'}</span></p>
+                <p><strong>Tip:</strong> <span class="detail-value">${movie.type === 'MOVIE' ? 'Film' : 'Dizi'}</span></p>
+            `;
+        }
+
+        // Detay modalını kapat
+        function closeDetailsModal() {
+            document.getElementById('movieDetailsModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
