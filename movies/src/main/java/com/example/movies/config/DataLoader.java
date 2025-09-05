@@ -149,4 +149,36 @@ public class DataLoader implements org.springframework.boot.CommandLineRunner {
             return null;
         }
     }
+
+    public static Logger getLog() {
+        return log;
+    }
+
+    public RoleRepository getRoleRepo() {
+        return roleRepo;
+    }
+
+    public UserRepo getUserRepo() {
+        return userRepo;
+    }
+
+    public MovieRepository getMovieRepo() {
+        return movieRepo;
+    }
+
+    public PasswordEncoder getPasswordEncoder() {
+        return passwordEncoder;
+    }
+
+    public ObjectMapper getObjectMapper() {
+        return objectMapper;
+    }
+
+    public boolean isSeedEnabled() {
+        return seedEnabled;
+    }
+
+    public void setSeedEnabled(boolean seedEnabled) {
+        this.seedEnabled = seedEnabled;
+    }
 }
