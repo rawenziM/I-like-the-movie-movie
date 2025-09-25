@@ -1,277 +1,174 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movies - Giriş Yap</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #ededed 0%, #ffffff 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .login-container {
-            background: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 400px;
-        }
-
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .login-header h1 {
-            color: #333;
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-
-        .login-header p {
-            color: #666;
-            font-size: 16px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e1e5e9;
-            border-radius: 6px;
-            font-size: 16px;
-            transition: border-color 0.3s ease;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .login-btn {
-            width: 100%;
-            background: linear-gradient(135deg, #000000 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-
-        .login-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .login-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .error-message {
-            background: #fee;
-            color: #c33;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            border: 1px solid #fcc;
-            display: none;
-        }
-
-        .success-message {
-            background: #efe;
-            color: #363;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            border: 1px solid #cfc;
-            display: none;
-        }
-
-        .demo-credentials {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 20px;
-            border: 1px solid #e9ecef;
-        }
-
-        .demo-credentials h3 {
-            color: #495057;
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-
-        .demo-credentials p {
-            color: #6c757d;
-            font-size: 14px;
-            margin: 5px 0;
-        }
-
-        .back-link {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        .back-link a {
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .back-link a:hover {
-            text-decoration: underline;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Movies App - Giriş</title>
+  <style>
+    body{font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center}
+    .auth-container{background:#fff;padding:2rem;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.2);width:100%;max-width:400px}
+    .auth-title{text-align:center;color:#333;margin-bottom:2rem;font-size:2rem;font-weight:300}
+    .form-group{margin-bottom:1.5rem}
+    .form-group label{display:block;margin-bottom:.5rem;color:#555;font-weight:500}
+    .input-container{position:relative}
+    .form-control{width:100%;padding:.75rem;border:2px solid #ddd;border-radius:5px;font-size:1rem;transition:border-color .3s;box-sizing:border-box}
+    .form-control:focus{outline:none;border-color:#667eea}
+    .password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#666;font-size:1.2rem;padding:5px}
+    .password-toggle:hover{color:#333}
+    .btn{width:100%;padding:.75rem;border:none;border-radius:5px;font-size:1rem;cursor:pointer;transition:background-color .3s;margin-bottom:1rem}
+    .btn-primary{background:#667eea;color:#fff}.btn-primary:hover{background:#5a6fd8}
+    .switch-form{text-align:center;margin-top:1rem}
+    .switch-form button{background:none;border:none;color:#667eea;cursor:pointer;text-decoration:underline;font-size:1rem}
+    .switch-form button:hover{color:#5a6fd8}
+    .hidden{display:none}
+    .password-requirements{background:#f8f9fa;border:1px solid #e9ecef;border-radius:5px;padding:1rem;margin-top:.5rem;font-size:.875rem}
+    .password-requirements h4{margin:0 0 .5rem 0;color:#495057;font-size:.875rem}
+    .requirement{display:flex;align-items:center;margin-bottom:.25rem}
+    .requirement.valid{color:#28a745}.requirement.invalid{color:#dc3545}
+    .requirement-icon{margin-right:.5rem;font-weight:bold}
+  </style>
 </head>
 <body>
-    <div class="login-container">
-        <div class="login-header">
-            <h1>🎬 Movies</h1>
-            <p>Film veritabanına erişmek için giriş yapın</p>
+  <div class="auth-container">
+    <!-- Login -->
+    <div id="loginForm">
+      <h2 class="auth-title">Giriş Yap</h2>
+      <form id="loginFormElement">
+        <div class="form-group">
+          <label for="loginUsername">Kullanıcı Adı:</label>
+          <input type="text" class="form-control" id="loginUsername" required>
         </div>
-
-        <div id="errorMessage" class="error-message"></div>
-        <div id="successMessage" class="success-message"></div>
-
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="username">Kullanıcı Adı</label>
-                <input type="text" id="username" name="username" required>
-            </div>
-
-            <div class="form-group">
-                <label for="password">Şifre</label>
-                <input type="password" id="password" name="password" required>
-            </div>
-
-            <button type="submit" class="login-btn" id="loginBtn">
-                Giriş Yap
-            </button>
-        </form>
-
-        <!-- <div class="demo-credentials">
-            <h3>Demo Hesap Bilgileri:</h3>
-            <p><strong>Kullanıcı Adı:</strong> admin</p>
-            <p><strong>Şifre:</strong> admin123</p>
-        </div> -->
-
-        <div class="back-link">
-            <a href="/">← Ana Sayfaya Dön</a>
+        <div class="form-group">
+          <label for="loginPassword">Şifre:</label>
+          <div class="input-container">
+            <input type="password" class="form-control" id="loginPassword" required>
+            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword', this)">👁</button>
+          </div>
         </div>
+        <button type="submit" class="btn btn-primary">Giriş Yap</button>
+      </form>
+      <div class="switch-form">
+        <p>Hesabınız yok mu?
+          <button type="button" onclick="showRegisterForm()">Kayıt Ol</button>
+        </p>
+      </div>
     </div>
 
-    <script>
-        const loginForm = document.getElementById('loginForm');
-        const errorMessage = document.getElementById('errorMessage');
-        const successMessage = document.getElementById('successMessage');
-        const loginBtn = document.getElementById('loginBtn');
+    <!-- Register -->
+    <div id="registerForm" class="hidden">
+      <h2 class="auth-title">Kayıt Ol</h2>
+      <form id="registerFormElement">
+        <div class="form-group">
+          <label for="registerUsername">Kullanıcı Adı:</label>
+          <input type="text" class="form-control" id="registerUsername" required>
+        </div>
+        <div class="form-group">
+          <label for="registerEmail">E-posta:</label>
+          <input type="email" class="form-control" id="registerEmail" required>
+        </div>
+        <div class="form-group">
+          <label for="registerPassword">Şifre:</label>
+          <div class="input-container">
+            <input type="password" class="form-control" id="registerPassword" required oninput="checkPasswordRequirements(this.value)">
+            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('registerPassword', this)">👁</button>
+          </div>
+          <div class="password-requirements" id="passwordRequirements">
+            <h4>Şifre gereksinimleri:</h4>
+            <div class="requirement invalid" id="length-req"><span class="requirement-icon">✗</span><span>En az 8 karakter</span></div>
+            <div class="requirement invalid" id="uppercase-req"><span class="requirement-icon">✗</span><span>En az bir büyük harf</span></div>
+            <div class="requirement invalid" id="lowercase-req"><span class="requirement-icon">✗</span><span>En az bir küçük harf</span></div>
+            <div class="requirement invalid" id="number-req"><span class="requirement-icon">✗</span><span>En az bir rakam</span></div>
+            <div class="requirement invalid" id="special-req"><span class="requirement-icon">✗</span><span>En az bir özel karakter (@$!%*?&)</span></div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Hesap Oluştur</button>
+      </form>
+      <div class="switch-form">
+        <p>Zaten hesabınız var mı?
+          <button type="button" onclick="showLoginForm()">Giriş Yap</button>
+        </p>
+      </div>
+    </div>
+  </div>
 
-        function showError(message) {
-            errorMessage.textContent = message;
-            errorMessage.style.display = 'block';
-            successMessage.style.display = 'none';
-        }
+  <script>
+    // ---- helpers ----
+    function togglePasswordVisibility(id, btn){
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+    function showRegisterForm(){ document.getElementById('loginForm').classList.add('hidden'); document.getElementById('registerForm').classList.remove('hidden'); }
+    function showLoginForm(){ document.getElementById('registerForm').classList.add('hidden'); document.getElementById('loginForm').classList.remove('hidden'); }
+    function setReq(el, ok){ el.classList.toggle('valid', ok); el.classList.toggle('invalid', !ok); el.querySelector('.requirement-icon').textContent = ok ? '✓' : '✗'; }
+    function checkPasswordRequirements(v){
+      setReq(document.getElementById('length-req'), v.length >= 8);
+      setReq(document.getElementById('uppercase-req'), /[A-Z]/.test(v));
+      setReq(document.getElementById('lowercase-req'), /[a-z]/.test(v));
+      setReq(document.getElementById('number-req'), /\d/.test(v));
+      setReq(document.getElementById('special-req'), /[@$!%*?&]/.test(v));
+    }
 
-        function showSuccess(message) {
-            successMessage.textContent = message;
-            successMessage.style.display = 'block';
-            errorMessage.style.display = 'none';
-        }
+    // ---- LOGIN ----
+    document.getElementById('loginFormElement').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
 
-        function hideMessages() {
-            errorMessage.style.display = 'none';
-            successMessage.style.display = 'none';
-        }
+      // Eski tokenı temizle
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
 
-        loginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            
-            if (!username || !password) {
-                showError('Lütfen tüm alanları doldurun.');
-                return;
-            }
-
-            loginBtn.textContent = 'Giriş yapılıyor...';
-            loginBtn.disabled = true;
-            hideMessages();
-
-            try {
-                const response = await fetch('http://localhost:9090/api/auth/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-                });
-
-                const data = await response.json();
-
-                if (response.ok) {
-                    // JWT token'ı localStorage'a kaydet
-                    localStorage.setItem('jwtToken', data.token);
-                    localStorage.setItem('username', data.username);
-                    
-                    showSuccess('Giriş başarılı! Ana sayfaya yönlendiriliyorsunuz...');
-                    
-                    // 2 saniye sonra ana sayfaya yönlendir
-                    setTimeout(() => {
-                        window.location.href = '/';
-                    }, 2000);
-                } else {
-                    showError(data.message || 'Giriş başarısız. Kullanıcı adı veya şifre hatalı.');
-                }
-            } catch (error) {
-                console.error('Login error:', error);
-                showError('Bağlantı hatası. Lütfen tekrar deneyin.');
-            } finally {
-                loginBtn.textContent = 'Giriş Yap';
-                loginBtn.disabled = false;
-            }
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          credentials: 'include',            // cookie kullanıyorsan gerekli
+          body: JSON.stringify({ username, password })
         });
 
-        // Sayfa yüklendiğinde, zaten giriş yapılmışsa ana sayfaya yönlendir
-        window.addEventListener('DOMContentLoaded', () => {
-            const token = localStorage.getItem('jwtToken');
-            if (token) {
-                showSuccess('Zaten giriş yapmışsınız. Ana sayfaya yönlendiriliyorsunuz...');
-                setTimeout(() => {
-                    window.location.href = '/';
-                }, 1500);
-            }
+        if (!res.ok) {
+          let msg = 'Bad credentials';
+          try { const t = await res.text(); if (t) msg = t; } catch {}
+          alert('Giriş hatası: ' + msg);
+          return;
+        }
+
+        let data = {};
+        try { data = await res.json(); } catch {}
+        const access = data.accessToken || data.token;
+        if (access) localStorage.setItem('accessToken', access);
+        if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+
+        window.location.href = '/index.html';
+      } catch (err) {
+        alert('Ağ hatası: ' + err.message);
+      }
+    });
+
+    // ---- REGISTER (opsiyonel, endpoint’in varsa aç) ----
+    document.getElementById('registerFormElement').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('registerUsername').value.trim();
+      const email = document.getElementById('registerEmail').value.trim();
+      const password = document.getElementById('registerPassword').value;
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ username, email, password })
         });
-    </script>
+        if (!res.ok) {
+          let msg = await res.text().catch(()=>'');
+          alert('Kayıt hatası: ' + (msg || res.status));
+          return;
+        }
+        alert('Kayıt başarılı. Giriş yapabilirsiniz.');
+        showLoginForm();
+      } catch (err) {
+        alert('Ağ hatası: ' + err.message);
+      }
+    });
+  </script>
 </body>
 </html>

@@ -1,0 +1,87 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Kill Port 9090",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$processes = netstat -ano | findstr :9090; if ($processes) { $pids = $processes | ForEach-Object { if ($_ -match '\\s+([0-9]+)$') { $matches[1] } } | Sort-Object -Unique; foreach ($pid in $pids) { taskkill /F /PID $pid 2>$null } }"
+			],
+			"group": "build",
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "shared"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Start Movies App",
+			"type": "shell",
+			"command": "mvn",
+			"args": [
+				"spring-boot:run"
+			],
+			"group": "build",
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": true,
+				"panel": "dedicated"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/movies"
+			},
+			"dependsOn": "Kill Port 9090",
+			"problemMatcher": []
+		},
+		{
+			"label": "Clean Start Movies App",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-File",
+				"${workspaceFolder}/movies/start-movies.ps1"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": true,
+				"panel": "dedicated"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Test Maven",
+			"type": "shell",
+			"command": "mvn",
+			"args": [
+				"--version"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Test Spring Boot Plugin",
+			"type": "shell",
+			"command": "mvn",
+			"args": [
+				"help:describe",
+				"-Dplugin=org.springframework.boot:spring-boot-maven-plugin"
+			],
+			"group": "build"
+		}
+	]
+}

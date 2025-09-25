@@ -1,0 +1,23 @@
+10:17:41.917 [main] ERROR org.springframework.boot.diagnostics.LoggingFailureAnalysisReporter -- 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'spring.output.ansi.enabled' to org.springframework.boot.ansi.AnsiOutput$Enabled:
+
+    Property: spring.output.ansi.enabled
+    Value: "true"
+    Origin: System Environment Property "SPRING_OUTPUT_ANSI_ENABLED"
+    Reason: failed to convert java.lang.String to org.springframework.boot.ansi.AnsiOutput$Enabled (caused by java.lang.IllegalArgumentException: No enum constant org.springframework.boot.ansi.AnsiOutput.Enabled.true)
+
+Action:
+
+Update your application's configuration. The following values are valid:
+
+    ALWAYS
+    DETECT
+    NEVER
+

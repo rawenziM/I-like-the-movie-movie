@@ -87,66 +87,72 @@ src/main/resources/
 ## 🚀 Kurulum ve Çalıştırma
 
 ### Gereksinimler
-- Java 17 veya üzeri
-- Maven 3.6 veya üzeri
+- Java 17
+- Maven 3.8+
+- Docker (Opsiyonel, PostgreSQL için)
 
 ### Adımlar
-
-1. **Projeyi klonlayın:**
+1. **Projeyi Klonla**:
    ```bash
-   git clone https://github.com/rawenziM/I-like-the-movie-movie.git
+   git clone <repository-url>
    cd movies-case-study/movies
    ```
 
-2. **Bağımlılıkları yükleyin:**
+2. **Bağımlılıkları Yükle**:
    ```bash
    mvn clean install
    ```
 
-3. **Uygulamayı çalıştırın:**
-   ```bash
-   mvn spring-boot:run
-   ```
+3. **Uygulamayı Çalıştır**:
+   - H2 Veritabanı ile:
+     ```bash
+     mvn spring-boot:run
+     ```
+   - PostgreSQL ile (Docker kullanarak):
+     ```bash
+     docker-compose up
+     mvn spring-boot:run
+     ```
 
-4. **Tarayıcıda açın:**
-   - Ana sayfa: http://localhost:9090
-   - H2 Console: http://localhost:9090/h2-console
-   
-### Demo Kullanıcı Bilgileri
-- **Kullanıcı Adı:** `admin`
-- **Şifre:** `123456`
+4. **Tarayıcıda Aç**:
+  - Uygulama: http://localhost:9090 (index ve login sayfaları)
+  - H2 Konsolu: http://localhost:9090/h2-console
 
-## 🔌 API Endpoints
+---
+
+## 🌐 API Endpoints
 
 ### Kimlik Doğrulama
-```
-POST /api/auth/login    # Kullanıcı girişi
-POST /api/auth/logout   # Kullanıcı çıkışı
-```
+- **Giriş Yap**: `POST /api/auth/login`
+  ```json
+  {
+    "username": "admin",
+    "password": "password"
+  }
+  ```
+- **Kayıt Ol**: `POST /api/auth/register`
+  ```json
+  {
+    "username": "newuser",
+    "password": "password",
+    "role": "USER"
+  }
+  ```
 
-### Film İşlemleri
-```
-GET    /api/movies                 # Tüm filmleri listele (sayfalama/filtreleme)
-GET    /api/movies/{id}           # Film detayını getir
-POST   /api/movies                # Yeni film ekle (ADMIN)
-PUT    /api/movies/{id}           # Film güncelle (ADMIN)
-DELETE /api/movies/{id}           # Film sil (ADMIN)
-```
+### Filmler
+- **Tüm Filmleri Listele**: `GET /movies`
+- **Film Ekle**: `POST /movies`
+  ```json
+  {
+    "title": "Inception",
+    "year": "2010",
+    "genre": "Sci-Fi"
+  }
+  ```
+- **Film Güncelle**: `PUT /movies/{id}`
+- **Film Sil**: `DELETE /movies/{id}`
 
-### Örnek API Kullanımı
-
-**Giriş Yapma:**
-```bash
-curl -X POST http://localhost:9090/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"123456"}'
-```
-
-**Film Listesi:**
-```bash
-curl -X GET "http://localhost:9090/api/movies?title=batman&page=0&size=10" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
+Daha fazla detay için API dökümantasyonuna göz atın veya Postman koleksiyonunu kullanın.
 
 ## 🔐 Güvenlik
 
@@ -242,9 +248,11 @@ app.seed.enabled=true
 ### Manuel Test Senaryoları
 
 1. **Giriş Testi:**
-   - http://localhost:9090 adresine git
-   - Otomatik login sayfasına yönlendirilmeli
-   - `admin/123456` ile giriş yap
+  - http://localhost:9090 adresine git
+  - `login.html` üzerinden giriş yap
+  - Varsayılan kullanıcılar:
+    - Admin: `admin / admin123`
+    - Kullanıcı: `user / user123`
 
 2. **Film Listesi:**
    - Ana sayfada filmlerin yüklendiğini kontrol et
@@ -274,7 +282,7 @@ app.seed.enabled=true
 ## 🔮 Gelecek Geliştirmeler
 
 - [ ] Unit ve Integration testler
-- [ ] Docker containerization
+- [x] Docker containerization
 - [ ] PostgreSQL prodüksiyon desteği
 - [ ] Redis cache implementasyonu
 - [ ] File upload (film posterleri)
@@ -285,7 +293,7 @@ app.seed.enabled=true
 
 ## 👨‍💻 Geliştirici
 
-**Muhammet** - [GitHub](https://github.com/rawenziM)
+**Muhammed** - [GitHub](https://github.com/rawenziM)
 
 ## 📝 Lisans
 
@@ -295,6 +303,7 @@ Bu proje MIT lisansı altında lisanslanmıştır.
 
 ## 🎯 Hızlı Başlangıç Komutları
 
+### Maven ile Çalıştırma:
 ```bash
 # Projeyi çalıştır
 mvn spring-boot:run
@@ -304,6 +313,30 @@ mvn clean package
 
 # Testleri çalıştır
 mvn test
+```
+
+### Docker ile Çalıştırma:
+```bash
+# JAR dosyasını oluştur
+mvn clean package -DskipTests
+
+# Docker image build et
+docker build -t movies-app:latest .
+
+# Container çalıştır
+docker run -d --name movies-container -p 9090:9090 movies-app:latest
+
+# Container durumunu kontrol et
+docker ps
+
+# Logları kontrol et
+docker logs movies-container
+```
+
+### Erişim URL'leri:
+```bash
+# Ana Uygulama
+http://localhost:9090
 
 # H2 Console
 http://localhost:9090/h2-console
