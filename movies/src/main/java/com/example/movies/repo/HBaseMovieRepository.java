@@ -4,6 +4,7 @@ import com.example.movies.dto.MovieDto;
 import org.apache.hadoop.hbase.TableName;
 import org.apache.hadoop.hbase.client.*;
 import org.apache.hadoop.hbase.util.Bytes;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.io.IOException;
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Repository
+@ConditionalOnProperty(prefix = "hbase", name = "enabled", havingValue = "true")
 public class HBaseMovieRepository {
   private final Connection connection;
   private static final TableName TABLE = TableName.valueOf("mc:movies");

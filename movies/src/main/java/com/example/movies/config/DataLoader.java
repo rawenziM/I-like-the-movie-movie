@@ -21,8 +21,8 @@ public class DataLoader implements CommandLineRunner {
   private final PasswordEncoder encoder;
 
   @Override public void run(String... args) {
-    Role user  = roleRepo.findByName("USER").orElseGet(() -> roleRepo.save(new Role(null, "USER")));
-    Role admin = roleRepo.findByName("ADMIN").orElseGet(() -> roleRepo.save(new Role(null, "ADMIN")));
+    roleRepo.findByName("USER").orElseGet(() -> roleRepo.save(Role.builder().name("USER").build()));
+    Role admin = roleRepo.findByName("ADMIN").orElseGet(() -> roleRepo.save(Role.builder().name("ADMIN").build()));
 
     if (!userRepo.existsByUsername("admin")) {
       User u = new User();

@@ -1,12 +1,14 @@
 package com.example.movies.service;
 
 import com.example.movies.repo.HBaseUserRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
 @Service
+@ConditionalOnProperty(prefix = "hbase", name = "enabled", havingValue = "true")
 public class HBaseUserService {
     private final HBaseUserRepository repo;
     private final PasswordEncoder passwordEncoder;

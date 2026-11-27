@@ -1,100 +1,93 @@
-
-
-
-// // src/main/java/com/example/movies/web/MoviesController.java
-// package com.example.movies.web;
-
-// import com.example.movies.dto.MovieDto;
-// import com.example.movies.service.MovieHBaseService;
-// import org.springframework.http.HttpStatus;
-// import org.springframework.web.bind.annotation.*;
-
-// import java.util.List;
-
-// @RestController
-// @RequestMapping("/api/movies")
-// public class MoviesController {
-
-//     private final MovieHBaseService svc;
-
-//     public MoviesController(MovieHBaseService svc) {
-//         this.svc = svc;
-//     }
-
-//     @GetMapping
-//     public List<MovieDto> list(@RequestParam(required = false) String q,
-//                                @RequestParam(required = false) Double imdbMin,
-//                                @RequestParam(required = false) String type,
-//                                @RequestParam(required = false) String director,
-//                                @RequestParam(defaultValue = "200") int size) {
-//         return svc.fetchFromHBase(q, imdbMin, type, director, size);
-//     }
-
-//     @PostMapping
-//     @ResponseStatus(HttpStatus.CREATED)
-//     public MovieDto create(@RequestBody MovieDto body) {
-//         return svc.create(body);
-//     }
-// }
 package com.example.movies.web;
 
-import com.example.movies.dto.MovieDto;
-import com.example.movies.service.MovieHBaseService;
-import org.springframework.http.HttpHeaders;
+import com.example.movies.api.dto.MovieDto;
+import com.example.movies.api.dto.MoviePatchDto;
+import com.example.movies.service.MovieService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.util.List;
 
+/**
+ * REST Controller for movie operations.
+ * Provides CRUD endpoints with proper HTTP semantics.
+ */
+@Slf4j
 @RestController
-@RequestMapping(value = "/api/movies", produces = "application/json")
+@RequestMapping("/api/movies")
+@RequiredArgsConstructor
+@Validated
 public class MovieController {
-
-    private final MovieHBaseService service;
-
-    public MovieController(MovieHBaseService service) {
-        this.service = service;
+    
+    private final MovieService movieService;
+    
+    /**
+     * Get movie by row key
+     * GET /api/movies/{rowKey}
+     * Note: URL encoding required for # characters (%23)
+     */
+    @GetMapping("/{rowKey}")
+    public ResponseEntity<MovieDto> getMovie(@PathVariable String rowKey) {
+        log.debug("Getting movie with rowKey: {}", rowKey);
+        MovieDto movie = movieService.findByRowKey(rowKey);
+        return ResponseEntity.ok(movie);
     }
-
-    /** LIST */
+    
+    /**
+     * Scan movies with pagination
+     * GET /api/movies?startRow=m%231999%23&limit=50
+     */
     @GetMapping
-    public List<MovieDto> list(
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) Double imdbMin,
-            @RequestParam(required = false) String type,
-            @RequestParam(required = false) String director,
-            @RequestParam(defaultValue = "50") int size
-    ) {
-        return service.fetchFromHBase(q, imdbMin, type, director, size);
+    public ResponseEntity<List<MovieDto>> scanMovies(
+            @RequestParam(required = false) String startRow,
+            @RequestParam(defaultValue = "50") @Min(1) @Max(1000) int limit) {
+        
+        log.debug("Scanning movies from: {}, limit: {}", startRow, limit);
+        List<MovieDto> movies = movieService.scan(startRow, limit);
+        return ResponseEntity.ok(movies);
     }
-
-    /** CREATE */
-    @PostMapping(consumes = "application/json")
-    public ResponseEntity<MovieDto> create(@RequestBody MovieDto dto) {
-        MovieDto saved = service.create(dto);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{rowKey}")
-                .buildAndExpand(saved.getRowKey())
-                .toUri();
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.LOCATION, location.toString())
-                .body(saved);
+    
+    /**
+     * Create or update movie
+     * POST /api/movies
+     */
+    @PostMapping
+    public ResponseEntity<MovieDto> upsertMovie(@Valid @RequestBody MovieDto movieDto) {
+        log.debug("Upserting movie: {}", movieDto.getTitle());
+        MovieDto result = movieService.upsert(movieDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
-
-    /** UPDATE (PUT) */
-    @PutMapping(value = "/{rowKey}", consumes = "application/json")
-    public MovieDto update(@PathVariable String rowKey, @RequestBody MovieDto dto) {
-        dto.setRowKey(rowKey);
-        return service.update(dto);
+    
+    /**
+     * Partially update movie
+     * PATCH /api/movies/{rowKey}
+     * Note: # characters in rowKey must be URL-encoded as %23
+     */
+    @PatchMapping("/{rowKey}")
+    public ResponseEntity<Void> patchMovie(
+            @PathVariable String rowKey,
+            @Valid @RequestBody MoviePatchDto patchDto) {
+        
+        log.debug("Patching movie with rowKey: {}", rowKey);
+        movieService.patch(rowKey, patchDto);
+        return ResponseEntity.noContent().build();
     }
-
-    /** DELETE */
+    
+    /**
+     * Delete movie
+     * DELETE /api/movies/{rowKey}
+     */
     @DeleteMapping("/{rowKey}")
-    public ResponseEntity<Void> delete(@PathVariable String rowKey) {
-        service.deleteByRowKey(rowKey);
+    public ResponseEntity<Void> deleteMovie(@PathVariable String rowKey) {
+        log.debug("Deleting movie with rowKey: {}", rowKey);
+        movieService.delete(rowKey);
         return ResponseEntity.noContent().build();
     }
 }

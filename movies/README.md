@@ -17,24 +17,32 @@ Bu proje, Spring Boot kullanarak geliştirilmiş kapsamlı bir film yönetim uyg
 ## ✨ Özellikler
 
 - **JWT Kimlik Doğrulama**: Güvenli giriş/çıkış sistemi
+- **HBase NoSQL Entegrasyonu**: Apache HBase ile film verisi depolama
+- **Dual Database Architecture**: H2 (kullanıcı auth) + HBase (film verisi)
 - **Film Yönetimi**: Film ekleme, güncelleme, silme ve listeleme (CRUD)
 - **Rol Tabanlı Yetkilendirme**: USER ve ADMIN rolleri
+- **HBase Debug Endpoint**: `/debug/hbase/ping` ile HBase bağlantı testi
+- **Esnek Konfigürasyon**: HBase-only mode veya hybrid mode
 - **Arama ve Filtreleme**: Film başlığı, türü ve yıla göre arama
 - **Fun Facts Popup**: Film başlıklarına hover yapınca eğlenceli bilgiler
 - **Responsive UI**: Modern ve kullanıcı dostu arayüz
 - **Otomatik Veri Yükleme**: Uygulama başlatıldığında örnek veriler
+- **HBase Client Example**: Standalone HBase bağlantı test client'ı
 
 ## 🛠 Teknoloji Stack
 
 ### Backend
 - **Spring Boot 3.3.2**
 - **Java 17**
+- **Apache HBase 2.6.0** (NoSQL Database for Movies)
+- **Apache Hadoop 3.4.0** (HBase Dependency)
 - **Spring Security** (JWT Authentication)
-- **Spring Data JPA** (Hibernate)
-- **H2 Database** (In-Memory)
+- **Spring Data JPA** (Hibernate for User Management)
+- **H2 Database** (In-Memory for Authentication)
 - **Jackson** (JSON Processing)
 - **BCrypt** (Password Hashing)
 - **Maven** (Dependency Management)
+- **Lombok** (Code Generation)
 
 ### Frontend
 - **HTML5/CSS3**
@@ -47,41 +55,48 @@ Bu proje, Spring Boot kullanarak geliştirilmiş kapsamlı bir film yönetim uyg
 ```
 src/main/java/com/example/movies/
 ├── MoviesApplication.java          # Ana uygulama sınıfı
+├── HbaseClient/                    # HBase test client'ları
+│   └── HBaseClientExample.java    # Standalone HBase bağlantı testi
 ├── config/                         # Konfigürasyon sınıfları
-│   ├── DataLoader.java            # Başlangıç veri yükleme
+│   ├── DataLoader.java            # H2 başlangıç veri yükleme (users/roles)
+│   ├── HBaseConfig.java           # HBase connection konfigürasyonu
+│   ├── HBaseUserSeeder.java       # HBase kullanıcı verisi seed'i
+│   ├── DevAuthConfig.java         # Development auth konfigürasyonu
 │   ├── JwtAuthenticationFilter.java # JWT filtresi
 │   ├── JwtAuthEntryPoint.java     # JWT hata yönetimi
 │   ├── JwtService.java            # JWT işlemleri
 │   └── SecurityConfig.java        # Güvenlik konfigürasyonu
-├── domain/                        # Entity sınıfları
-│   ├── Movie.java                 # Film entity'si
+├── domain/                        # Entity sınıfları (JPA - H2)
 │   ├── MovieType.java             # Film türü enum'u
-│   ├── Role.java                  # Rol entity'si
-│   └── User.java                  # Kullanıcı entity'si
+│   ├── Role.java                  # Rol entity'si (H2)
+│   └── User.java                  # Kullanıcı entity'si (H2)
 ├── dto/                          # Data Transfer Objects
-│   ├── MovieCreateUpdateRequest.java
-│   └── MovieResponse.java
+│   └── MovieDto.java             # HBase film DTO'su
 ├── repo/                         # Repository interfaces
-│   ├── MovieRepository.java
-│   ├── MovieSpecifications.java   # JPA Criteria API
-│   ├── RoleRepository.java
-│   └── UserRepo.java
+│   ├── HBaseMovieRepository.java  # HBase film repository
+│   ├── HBaseUserRepository.java   # HBase kullanıcı repository
+│   ├── RoleRepository.java        # H2 rol repository
+│   └── UserRepo.java             # H2 kullanıcı repository
 ├── service/                      # İş mantığı katmanı
-│   ├── AuthService.java          # Kimlik doğrulama servisi
-│   ├── DbUserDetailsService.java # Spring Security entegrasyonu
-│   └── MovieService.java         # Film işlemleri servisi
+│   ├── AuthService.java          # JWT kimlik doğrulama servisi
+│   ├── DbUserDetailsService.java # H2 Spring Security entegrasyonu
+│   ├── HBaseUserDetailsService.java # HBase Spring Security entegrasyonu
+│   ├── HBaseUserService.java     # HBase kullanıcı servisi
+│   ├── HBaseLogService.java      # HBase log servisi
+│   └── MovieHBaseService.java    # HBase film servisi
 └── web/                         # REST Controller'lar
-    ├── AuthController.java      # Kimlik doğrulama endpoints
-    └── MovieController.java     # Film CRUD endpoints
+    ├── AuthController.java      # JWT kimlik doğrulama endpoints
+    ├── DevAuthController.java   # Development auth endpoints
+    ├── HBaseDebugController.java # HBase debug endpoints
+    └── MoviesController.java    # Film CRUD endpoints (disabled)
 
 src/main/resources/
-├── application.properties       # Uygulama konfigürasyonu
-├── data.json                   # Başlangıç film verileri
+├── application.properties       # Ana konfigürasyon (H2 + HBase)
+├── hbase-site.xml              # HBase cluster konfigürasyonu
 └── static/                     # Static web dosyaları
-    ├── index.html              # Ana sayfa
-    ├── login.html              # Giriş sayfası
-    ├── funfacts.json           # Eğlenceli film bilgileri
-    └── db/migration/           # SQL migration dosyaları
+    ├── index.html              # Ana sayfa (JWT entegre)
+    ├── login.html              # Giriş sayfası (JWT entegre)
+    └── funfacts.json           # Eğlenceli film bilgileri
 ```
 
 ## 🚀 Kurulum ve Çalıştırma
@@ -89,7 +104,9 @@ src/main/resources/
 ### Gereksinimler
 - Java 17
 - Maven 3.8+
-- Docker (Opsiyonel, PostgreSQL için)
+- **Apache HBase 2.6.0+** (Movies verisi için)
+- **Apache Zookeeper** (HBase dependency)
+- Docker (Opsiyonel, HBase cluster için)
 
 ### Adımlar
 1. **Projeyi Klonla**:
@@ -114,9 +131,18 @@ src/main/resources/
      mvn spring-boot:run
      ```
 
-4. **Tarayıcıda Aç**:
-  - Uygulama: http://localhost:9090 (index ve login sayfaları)
-  - H2 Konsolu: http://localhost:9090/h2-console
+4. **HBase Kurulumu** (Movies verisi için):
+   ```bash
+   # HBase cluster başlatın (ZooKeeper dahil)
+   # application.properties'de HBase ZooKeeper adresini güncelleyin:
+   # hbase.zk.quorum=192.168.213.3
+   # hbase.zk.port=2181
+   ```
+
+5. **Tarayıcıda Aç**:
+   - Uygulama: http://localhost:9090 (index ve login sayfaları)
+   - H2 Konsolu: http://localhost:9090/h2-console
+   - HBase Debug: http://localhost:9090/debug/hbase/ping
 
 ---
 
@@ -139,18 +165,16 @@ src/main/resources/
   }
   ```
 
-### Filmler
-- **Tüm Filmleri Listele**: `GET /movies`
-- **Film Ekle**: `POST /movies`
-  ```json
-  {
-    "title": "Inception",
-    "year": "2010",
-    "genre": "Sci-Fi"
-  }
-  ```
-- **Film Güncelle**: `PUT /movies/{id}`
-- **Film Sil**: `DELETE /movies/{id}`
+### HBase Debug
+- **HBase Bağlantı Testi**: `GET /debug/hbase/ping`
+  - HBase cluster durumunu kontrol eder
+  - `mc:movies` tablosu varlığını test eder
+  - Örnek film verilerini gösterir
+
+### Filmler (HBase)
+- **Not**: Film CRUD endpoints şu anda MoviesController'da disabled durumda
+- HBase film verileri `MovieHBaseService` ve `HBaseMovieRepository` ile yönetilir
+- Film verileri HBase'de `mc:movies` tablosunda saklanır
 
 Daha fazla detay için API dökümantasyonuna göz atın veya Postman koleksiyonunu kullanın.
 
@@ -173,22 +197,41 @@ Daha fazla detay için API dökümantasyonuna göz atın veya Postman koleksiyon
 
 ## 🗄️ Veritabanı
 
-### H2 In-Memory Database
-- **JDBC URL:** `jdbc:h2:mem:moviesdb`
+### Dual Database Architecture
+
+#### H2 In-Memory Database (Authentication)
+- **JDBC URL:** `jdbc:h2:mem:authdb`
 - **Username:** `sa`
 - **Password:** _(boş)_
+- **Kullanım:** User management, roles, JWT authentication
+- **Tables:** users, roles
+
+#### Apache HBase (Movies Data)
+- **Cluster:** Zookeeper @ 192.168.213.3:2181
+- **Namespace:** `mc`
+- **Table:** `mc:movies`
+- **Column Family:** `d` (data)
+- **Kullanım:** Film verileri, metadata
+- **Row Key:** Film ID'si
 
 ### Entity İlişkileri
 ```
+H2 Database:
 User ---------> Role (Many-to-One)
-Movie (Bağımsız entity)
+
+HBase:
+Movies (NoSQL - Column Family: 'd')
+├── title
+├── director  
+├── year
+├── genre
+└── imdbRating
 ```
 
 ### Örnek Veri
 Uygulama başlatıldığında otomatik olarak yüklenir:
-- 1 ADMIN kullanıcı
-- 17 örnek film
-- USER ve ADMIN rolleri
+- **H2:** Admin user (admin/admin123), USER ve ADMIN rolleri
+- **HBase:** Film verileri (HBase cluster aktifse)
 
 ## 🎨 Frontend Özellikler
 
@@ -225,22 +268,32 @@ Film başlıklarına mouse ile geldiğinizde:
 # Server Configuration
 server.port=9090
 
-# Database Configuration
-spring.datasource.url=jdbc:h2:mem:moviesdb
+# H2 Database (Authentication)
+spring.datasource.url=jdbc:h2:mem:authdb;DB_CLOSE_DELAY=-1
 spring.datasource.username=sa
 spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=update
 spring.h2.console.enabled=true
 
-# JPA Configuration
-spring.jpa.hibernate.ddl-auto=create-drop
-spring.jpa.show-sql=true
+# HBase Configuration (Movies)
+hbase.zk.quorum=192.168.213.3
+hbase.zk.port=2181
+hbase.zk.parent=/hbase
+movies.table=mc:movies
+
+# Mode Configuration
+hbase.only=true                    # Film verilerini sadece HBase'den oku
+hbase.users.enabled=false          # HBase kullanıcı sistemi kapalı
 
 # JWT Configuration
-jwt.secret=mySecretKey
-jwt.expiration=86400000
+jwt.secret=your-super-secret-key-for-local-development-which-is-long-enough-and-secure
 
-# Data Seeding
-app.seed.enabled=true
+# Cookie Security (Development)
+app.cookies.secure=false           # HTTP localhost için güvenli cookie'ler kapalı
+
+# Debug
+spring.security.debug=true
+logging.level.com.example.movies=DEBUG
 ```
 
 ## 🧪 Test Etme
@@ -264,9 +317,20 @@ app.seed.enabled=true
    - Popup çıkması gerekiyor
    - Farklı filmler için farklı bilgiler
 
-4. **API Testi:**
+4. **HBase Bağlantı Testi:**
+   - http://localhost:9090/debug/hbase/ping adresine git
+   - HBase cluster bağlantısını ve `mc:movies` tablosunu kontrol et
+   - Örnek film verilerini görüntüle
+
+5. **API Testi:**
    - Postman veya curl ile API endpoints'leri test et
    - JWT token ile authorized requests
+
+6. **HBase Client Test:**
+   ```bash
+   # Standalone HBase client çalıştır
+   mvn exec:java -Dexec.mainClass="com.example.movies.HbaseClient.HBaseClientExample"
+   ```
 
 ## 🚨 Bilinen Problemler ve Çözümler
 
@@ -279,17 +343,30 @@ app.seed.enabled=true
 ### Problem: H2 Console Erişim
 **Çözüm:** `spring.h2.console.enabled=true` olmalı
 
+### Problem: HBase Bağlantı Hatası
+**Çözüm:** 
+- HBase cluster'ın çalıştığından emin olun
+- `application.properties`'de HBase ZooKeeper adresini kontrol edin
+- `/debug/hbase/ping` endpoint'i ile bağlantıyı test edin
+
+### Problem: Movies Controller Disabled
+**Çözüm:** `MoviesController.java`'da `@RestController` annotation'ının comment'ini kaldırın
+
 ## 🔮 Gelecek Geliştirmeler
 
 - [ ] Unit ve Integration testler
-- [x] Docker containerization
-- [ ] PostgreSQL prodüksiyon desteği
-- [ ] Redis cache implementasyonu
-- [ ] File upload (film posterleri)
-- [ ] Email notification sistemi
-- [ ] Advanced search filters
-- [ ] User profile management
-- [ ] Movie rating ve review sistemi
+- [x] **HBase NoSQL entegrasyonu** ✅
+- [x] **Dual database architecture** ✅  
+- [x] **HBase debug endpoints** ✅
+- [ ] HBase movie CRUD endpoints aktifleştirme
+- [ ] HBase cluster Docker containerization
+- [ ] Redis cache implementasyonu (HBase için)
+- [ ] HBase Phoenix SQL layer entegrasyonu
+- [ ] File upload (film posterleri HBase'de)
+- [ ] HBase bulk import/export tools
+- [ ] Advanced HBase filters ve coprocessors
+- [ ] User profile management (HBase'de)
+- [ ] Movie rating ve review sistemi (HBase'de)
 
 ## 👨‍💻 Geliştirici
 
@@ -338,8 +415,26 @@ docker logs movies-container
 # Ana Uygulama
 http://localhost:9090
 
-# H2 Console
+# Login Sayfası  
+http://localhost:9090/login.html
+
+# H2 Console (Authentication DB)
 http://localhost:9090/h2-console
+
+# HBase Debug Endpoint
+http://localhost:9090/debug/hbase/ping
+```
+
+### HBase Test Komutları:
+```bash
+# HBase Client Example çalıştır
+mvn exec:java -Dexec.mainClass="com.example.movies.HbaseClient.HBaseClientExample"
+
+# HBase shell bağlantısı (HBase cluster'da)
+hbase shell
+> list
+> describe 'mc:movies'
+> scan 'mc:movies', {LIMIT => 5}
 ```
 
 **🎬 Happy Coding! Enjoy your movie management experience!**
